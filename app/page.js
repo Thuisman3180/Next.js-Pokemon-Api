@@ -1,65 +1,81 @@
-import Image from "next/image";
+"use client"
+import { useEffect, useState } from "react";
+import axios from "axios";
+import Link from "next/link";
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    const [pokemon, setPokemon] = useState([]);
+
+    useEffect(() => {
+        const fetchPokemon = async () => {
+            try {
+                // Limit is verhoogd naar 2000, maar in de praktijk is een lager nummer beter voor performance!
+                const res = await axios.get("https://pokeapi.co/api/v2/pokemon?limit=151"); // Beperkt tot de eerste generatie voor snelheid
+                setPokemon(res.data.results);
+            } catch (error) {
+                console.error("Error fetching Pokémon:", error);
+            }
+        }
+
+        fetchPokemon();
+    }, []);
+
+    // Laadstatus toevoegen
+    if (pokemon.length === 0) {
+        return (
+            <div className="text-center p-10 text-xl text-gray-700 bg-white">
+                Laden van Pokémon data...
+            </div>
+        );
+    }
+
+
+    return (
+        <div className="min-h-screen bg-gray-50 p-8">
+            <div className="max-w-6xl mx-auto">
+                {/* Titel */}
+                <h1 className="text-3xl font-bold mb-8 text-gray-900 border-b-2 pb-2">
+                    Pokédex
+                </h1>
+
+                {/* Grid Container */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                    {pokemon.map((p, index) => (
+
+                        // Item Card
+                        <li
+                            key={index}
+                            // Geen list-style op de <ul>, maar de <li> style als kaart
+                            className="list-none bg-white border border-gray-200 rounded-xl shadow-md overflow-hidden
+                                       hover:shadow-lg hover:border-blue-400 transition duration-200"
+                        >
+                            {/* Link Component */}
+                            <Link
+                                href={`/pokemon/${p.name}`}
+                                className="block p-3 flex flex-col items-center justify-center text-center h-full"
+                            >
+                                {/* Afbeelding (Met een lichte achtergrond voor contrast) */}
+                                <div className="bg-gray-100 p-2 rounded-full mb-3">
+                                    <img
+                                        src={`https://play.pokemonshowdown.com/sprites/gen5/${p.name}.png`}
+                                        alt={p.name}
+                                        className="w-16 h-16 object-contain"
+                                    />
+                                </div>
+
+                                {/* Naam */}
+                                <span className="capitalize text-sm font-medium text-gray-800 hover:text-blue-600">
+                                    {p.name}
+                                </span>
+                                {/* Index/ID toevoegen voor meer context */}
+                                <span className="text-xs text-gray-500 mt-0.5">
+                                    #{index + 1}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </div>
+            </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+    );
 }
